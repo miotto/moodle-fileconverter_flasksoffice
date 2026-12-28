@@ -17,16 +17,16 @@
 /**
  * Version details
  *
- * @package   fileconverter_flasksoffice
- * @copyright 2020 Mirko Otto
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package    fileconverter_flasksoffice
+ * @copyright  2020 Mirko Otto
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'fileconverter_flasksoffice'; // Full name of the plugin.
-$plugin->release  = 2026012400;
-$plugin->version  = 2026012400; // The current plugin version (Date: YYYYMMDDXX).
-$plugin->requires = 2019052000; // Requires this Moodle version.
-$plugin->maturity = MATURITY_STABLE;
-$plugin->supported = [37, 501]; // A range of branch numbers of supported moodle versions.
+$plugin->release   = '2.0.0';
+$plugin->version   = 2026122800; // The current plugin version (Date: YYYYMMDDXX).
+$plugin->requires  = 2023042400; // Requires Moodle 4.2 or later.
+$plugin->maturity  = MATURITY_STABLE;
+$plugin->supported = [42, 503]; // Supported Moodle branches (4.2 to 5.3).

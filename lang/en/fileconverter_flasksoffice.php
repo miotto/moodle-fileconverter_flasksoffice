@@ -24,25 +24,27 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['conversionfailed'] = 'Conversion failed: {$a}.';
+$string['curlerrno'] = 'Running HTTP request generates an error {$a}.';
 $string['disabled'] = 'Disabled';
+$string['downloadfailed'] = 'Moodle could not download the converted file {$a}.';
 $string['event:document_conversion'] = 'Document conversion';
+$string['jsonerror'] = 'The JSON file has an error {$a}.';
+$string['missingconversionserver'] = 'The document conversion server is not accessible at the URL {$a}.';
+$string['missingfileextension'] = 'The file to be converted does not seem to have an extension at the end of its name.';
+$string['missingfilepath'] = 'The file path cannot be found.';
 $string['pluginname'] = 'Flask soffice';
-
 $string['preparesubmissionsforannotation'] = 'Prepare submissions for annotation';
 $string['privacy:metadata:fileconverter_flasksoffice:externalpurpose'] = 'This information is sent to Flask rest server in order the file to be converted to an alternative format. The file is temporarily kept on Flask rest server and gets deleted after the conversion is done.';
 $string['privacy:metadata:fileconverter_flasksoffice:filecontent'] = 'The content of the file.';
 $string['privacy:metadata:fileconverter_flasksoffice:filemimetype'] = 'The MIME type of the file.';
 $string['privacy:metadata:fileconverter_flasksoffice:params'] = 'The query parameters passed to Flask rest server.';
+$string['settings:apikey'] = 'API key';
+$string['settings:apikey_help'] = 'Optional Bearer token used in the Authorization header when communicating with the Flask conversion server. Leave empty if no authentication is required.';
 $string['settings:flasksofficeurl'] = 'Document Server URL';
-$string['settings:flasksofficeurl_help'] = 'Specify the URL at which document server can be reached *by Moodle*. The URL is never resolved in the browser, only in CURL requests by Moodle, so it will be resolved only in the local network.';
-$string['missingconversionserver'] = 'The document conversion server is not accessible at the URL {$a}.';
-$string['missingfileextension'] = 'The file to be converted does not seem to have an extension at the end of its name.';
-$string['missingfilepath'] = 'The file path cannot be found.';
-$string['curlerrno'] = 'Running curl generates an error {$a}.';
-$string['jsonerror'] = 'The JSON file has an error {$a}.';
-$string['conversionfailed'] = 'Conversion failed: {$a}.';
-$string['downloadfailed'] = 'Moodle could not download the converted file {$a}.';
-
+$string['settings:flasksofficeurl_help'] = 'Specify the URL at which document server can be reached *by Moodle*. The URL is never resolved in the browser, only in HTTP requests by Moodle, so it will be resolved only in the local network.';
+$string['settings:timeout'] = 'Conversion timeout (seconds)';
+$string['settings:timeout_help'] = 'Maximum time in seconds to wait for the Flask server to convert a document. Increase this value if large presentations or spreadsheets time out.';
 $string['test_conversion'] = 'Test document conversion';
 $string['test_conversionnotready'] = 'This document converter is not configured properly.';
 $string['test_conversionready'] = 'This document converter is configured properly.';

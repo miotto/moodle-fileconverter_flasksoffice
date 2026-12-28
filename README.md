@@ -15,6 +15,16 @@ It is based on the Google Drive document converter plugin.
 This module may be distributed under the terms of the General Public License
 (see http://www.gnu.org/licenses/gpl.txt for details)
 
+:robot: AI Assistance
+==========
+
+This software was developed with the help of **Google AI (Gemini)**, which assisted with:
+- Code generation and refactoring
+- Debugging and performance optimization
+- Drafting documentation
+
+All generated code has been manually reviewed, tested, and verified.
+
 PURPOSE
 ==========
 An alternative document conversion plugin that makes use of Flask and LibreOffice.

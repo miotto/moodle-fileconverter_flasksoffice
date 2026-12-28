@@ -15,26 +15,48 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Link to Flask Webserver.
+ * Settings for plugin 'fileconverter_flasksoffice'
  *
- * @package   fileconverter_flasksoffice
- * @copyright 2020 Mirko Otto
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @package    fileconverter_flasksoffice
+ * @copyright  2020 Mirko Otto
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
-if ($hassiteconfig) {
-    $settings->add(
-        new admin_setting_configtext(
-            'fileconverter_flasksoffice/flasksofficeurl',
-            get_string('settings:flasksofficeurl', 'fileconverter_flasksoffice'),
-            get_string('settings:flasksofficeurl_help', 'fileconverter_flasksoffice'),
-            ''
-        )
-    );
+if ($ADMIN->fulltree) {
+    // Document server URL.
+    $settings->add(new admin_setting_configtext(
+        'fileconverter_flasksoffice/flasksofficeurl',
+        get_string('settings:flasksofficeurl', 'fileconverter_flasksoffice'),
+        get_string('settings:flasksofficeurl_help', 'fileconverter_flasksoffice'),
+        '',
+        PARAM_URL
+    ));
 
+    // Conversion timeout in seconds.
+    $settings->add(new admin_setting_configtext(
+        'fileconverter_flasksoffice/timeout',
+        get_string('settings:timeout', 'fileconverter_flasksoffice'),
+        get_string('settings:timeout_help', 'fileconverter_flasksoffice'),
+        60,
+        PARAM_INT
+    ));
+
+    // Optional Bearer API key for authentication against the Flask server.
+    $settings->add(new admin_setting_configpasswordunmask(
+        'fileconverter_flasksoffice/apikey',
+        get_string('settings:apikey', 'fileconverter_flasksoffice'),
+        get_string('settings:apikey_help', 'fileconverter_flasksoffice'),
+        ''
+    ));
+
+    // Link to test conversion page.
     $url = new moodle_url('/files/converter/flasksoffice/test.php');
     $link = html_writer::link($url, get_string('test_converter', 'fileconverter_flasksoffice'));
-    $settings->add(new admin_setting_heading('test_converter', '', $link));
+    $settings->add(new admin_setting_heading(
+        'fileconverter_flasksoffice/test_converter',
+        '',
+        $link
+    ));
 }
