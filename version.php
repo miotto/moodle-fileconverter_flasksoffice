@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'fileconverter_flasksoffice'; // Full name of the plugin.
-$plugin->release   = '2.0.0';
+$plugin->release   = '2.0.1';
 $plugin->version   = 2026122800; // The current plugin version (Date: YYYYMMDDXX).
 $plugin->requires  = 2023042400; // Requires Moodle 4.2 or later.
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->supported = [42, 503]; // Supported Moodle branches (4.2 to 5.3).
+$plugin->supported = [402, 503]; // Supported Moodle branches (4.2 to 5.3).
