@@ -6,9 +6,7 @@ assignment submissions. In combination with a Linux Ubuntu server with
 LibreOffice, submitted text documents, spreadsheets, and presentations
 are automatically converted to PDF to simplify the grading workflow.
 
-The plugin uses a Flask rest interface to a LibreOffice on a Linux
-server. The installation and configuration of the Flask rest interface
-is described in the associated repository.
+The current version of the plugin uses the [FastAPI LibreOffice rest server](https://github.com/miotto/server_fileconverter_fastapisoffice) on a Linux system, though the [Flask LibreOffice rest server](https://github.com/miotto/server_fileconverter_flasksoffice) is still supported. The installation and configuration of both REST servers are described in their respective repositories.
 
 It is based on the Google Drive document converter plugin.
 
