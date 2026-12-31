@@ -100,6 +100,25 @@ class converter implements converter_interface {
     }
 
     /**
+     * Masks sensitive configuration details from error messages before logging or displaying.
+     *
+     * @param string $message Raw error message.
+     * @return string Sanitized error message.
+     */
+    private function sanitize_error_message(string $message): string {
+        $apikey = trim((string) ($this->config->apikey ?? ''));
+        if ($apikey !== '') {
+            $message = str_replace($apikey, '***REDACTED***', $message);
+        }
+
+        if ($this->baseurl !== '') {
+            $message = str_replace($this->baseurl, '[CONVERTER_URL]', $message);
+        }
+
+        return $message;
+    }
+
+    /**
      * Returns a configured Moodle Guzzle HTTP client instance.
      *
      * @return http_client
@@ -137,7 +156,12 @@ class converter implements converter_interface {
         try {
             return $this->get_http_client()->request($method, $uri, $options);
         } catch (GuzzleException $e) {
-            throw new moodle_exception($errorstring, 'fileconverter_flasksoffice', '', $e->getMessage());
+            throw new moodle_exception(
+                $errorstring,
+                'fileconverter_flasksoffice',
+                '',
+                $this->sanitize_error_message($e->getMessage())
+            );
         }
     }
 
@@ -166,7 +190,12 @@ class converter implements converter_interface {
         $response = $this->request_server('GET', '', ['timeout' => 10], 'missingconversionserver');
 
         if ($response->getStatusCode() !== 200 || trim((string) $response->getBody()) !== 'OK') {
-            throw new moodle_exception('missingconversionserver', 'fileconverter_flasksoffice', '', $this->baseurl);
+            throw new moodle_exception(
+                'missingconversionserver',
+                'fileconverter_flasksoffice',
+                '',
+                'HTTP ' . $response->getStatusCode()
+            );
         }
     }
 
@@ -210,35 +239,37 @@ class converter implements converter_interface {
         $rawresponse = (string) $response->getBody();
 
         if ($statuscode !== 200) {
+            debugging('flasksoffice HTTP error ' . $statuscode . ': ' . $this->sanitize_error_message($rawresponse), DEBUG_DEVELOPER);
             throw new moodle_exception(
                 'conversionfailed',
                 'fileconverter_flasksoffice',
                 '',
-                'HTTP ' . $statuscode . ': ' . shorten_text(strip_tags($rawresponse), 200)
+                'HTTP ' . $statuscode
             );
         }
 
         $json = json_decode($rawresponse, true);
         if (!is_array($json)) {
+            debugging('flasksoffice invalid JSON: ' . $this->sanitize_error_message($rawresponse), DEBUG_DEVELOPER);
             throw new moodle_exception('jsonerror', 'fileconverter_flasksoffice', '', 'Invalid JSON response');
         }
 
         if (!empty($json['error'])) {
             $errcode = $json['error']['code'] ?? 'unknown';
             $errmsg = $json['error']['message'] ?? '';
-            $detail = $errcode . ': ' . $errmsg . '. Response was: ' . $rawresponse;
-            throw new moodle_exception('jsonerror', 'fileconverter_flasksoffice', '', $detail);
+            debugging('flasksoffice error response: ' . $this->sanitize_error_message($rawresponse), DEBUG_DEVELOPER);
+            throw new moodle_exception('jsonerror', 'fileconverter_flasksoffice', '', $errcode . ': ' . $errmsg);
         }
 
         $convfail = $json['result']['doc-conv-failed'] ?? null;
         if ($convfail === 'TimeoutExpired' || $convfail === 'LibreOfficeError') {
-            mtrace('flasksoffice doc-conv-failed: ' . $convfail);
+            debugging('flasksoffice doc-conv-failed: ' . $convfail, DEBUG_DEVELOPER);
             throw new moodle_exception('conversionfailed', 'fileconverter_flasksoffice', '', $convfail);
         }
 
         if (empty($json['result']['pdf']) || !is_string($json['result']['pdf'])) {
-            mtrace($rawresponse);
-            throw new moodle_exception('conversionfailed', 'fileconverter_flasksoffice', '', $rawresponse);
+            debugging('flasksoffice missing PDF path: ' . $this->sanitize_error_message($rawresponse), DEBUG_DEVELOPER);
+            throw new moodle_exception('conversionfailed', 'fileconverter_flasksoffice', '', 'Missing PDF path in server response');
         }
 
         return $json['result']['pdf'];
@@ -320,8 +351,9 @@ class converter implements converter_interface {
             $conversion->set('status', conversion::STATUS_COMPLETE);
             $conversion->update();
         } catch (\Exception $e) {
+            $safemessage = $this->sanitize_error_message($e->getMessage());
             $conversion->set('status', conversion::STATUS_FAILED);
-            $conversion->set('statusmessage', $e->getMessage());
+            $conversion->set('statusmessage', $safemessage);
             $conversion->update();
         } finally {
             // Trigger event.
@@ -404,7 +436,10 @@ class converter implements converter_interface {
         // Convert the doc file to pdf and send it direct to the browser.
         $this->start_document_conversion($conversion);
         if ($conversion->get('status') === conversion::STATUS_FAILED) {
-            throw new moodle_exception('conversionfailed', 'fileconverter_flasksoffice', '', 'Testfile');
+            $errormsg = has_capability('moodle/site:config', \context_system::instance())
+                ? ($conversion->get('statusmessage') ?: 'Testfile')
+                : 'Testfile';
+            throw new moodle_exception('conversionfailed', 'fileconverter_flasksoffice', '', $errormsg);
         }
 
         $testfile = $conversion->get_destfile();
